@@ -19,10 +19,11 @@ Butuh internet (Three.js dan math.js di-load dari CDN).
 
 | File | Isi |
 |---|---|
-| `index.html` | layout + load library |
+| `index.html` | semua markup HTML (panel, menu, panel animasi, template baris) + load library |
 | `style.css` | tampilan |
 | `js/parser.js` | **teks ↔ model**: `parseLine()` (teks → model), `toText()` (model → teks), `transformSurface()` |
 | `js/objects.js` | **model → mesh** (`buildObject`), titik pusat gizmo (`getPivot`), **gizmo → model** (`applyGizmo`) |
+| `js/animation.js` | animasi putar di tempat / orbit + tampilan matriks |
 | `js/main.js` | scene, kamera, panel kiri, gizmo, klik untuk memilih |
 
 ## Ide utama
@@ -73,6 +74,22 @@ Semua bangun ruang memakai **titik pusat** sebagai acuan.
 - **Cahaya ruangan**: redupkan supaya efek bola lebih jelas.
 
 - **Tekstur**: klik kanan bulatan warna di panel kiri untuk upload atau menghapus tekstur. Tekstur tidak tersimpan setelah halaman dimuat ulang.
+
+## Animasi
+
+Pilih objek, lalu klik **▶ Animasi** di menu kecil di dekat objek.
+
+| Jenis | Yang terjadi | Matriks yang ditampilkan |
+|---|---|---|
+| Putar di tempat | objek berputar terhadap titik pusatnya sendiri | `M = T(c) · R(θ) · T(−c)` |
+| Orbit titik asal | objek mengelilingi (0,0,0) sambil ikut berputar | `M = R(θ)` |
+
+- Pilih sumbu (x/y/z) dan kecepatan (°/detik). Selama animasi, rumus di kiri ikut berubah.
+- **Stop (kembali ke awal)** mengembalikan objek; **Stop (simpan posisi)** menyimpan posisi terakhir.
+- Mengetik rumus atau menarik gizmo otomatis menghentikan animasi.
+- Titik dan bola tidak bisa "putar di tempat" karena tidak ada yang berubah; gunakan orbit.
+- Permukaan `z = f(x,y)` hanya ikut berputar terhadap sumbu z.
+- Cara kerjanya (`js/animation.js`): setiap frame dibuat "gizmo virtual" yang diputar sebesar θ = kecepatan × waktu, lalu dipakai `applyGizmo()` yang sama dengan drag biasa.
 
 ## Batasan (sengaja dibuat sederhana)
 

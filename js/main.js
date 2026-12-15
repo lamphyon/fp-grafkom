@@ -211,16 +211,18 @@ function removeItem(item) {
 // ==================== PANEL KIRI ====================
 const list = document.getElementById('list');
 
-function createRow(item, text) {
-  const row = document.createElement('div');
-  row.className = 'row';
+// Baris disalin dari <template id="row-template"> di index.html
+const rowTemplate = document.getElementById('row-template');
 
-  const dot = document.createElement('div');
-  dot.className = 'dot';
+function createRow(item, text) {
+  const frag = rowTemplate.content.cloneNode(true);
+  const row = frag.querySelector('.row');
+  const dot = frag.querySelector('.dot');
+  const input = frag.querySelector('input');
+  const errEl = frag.querySelector('.err-msg');
+
   dot.style.background = item.color;
   dot.style.borderColor = item.color;
-  dot.title = 'Klik: tampilkan / sembunyikan · Klik kanan: tekstur';
-  item.dot = dot;
   dot.oncontextmenu = (e) => {
     e.preventDefault();
     openTextureMenu(item, e.clientX, e.clientY, () => rebuild(item), (msg) => showError(item, msg));
@@ -232,28 +234,14 @@ function createRow(item, text) {
     if (!item.visible && selected === item) select(null);
   };
 
-  const input = document.createElement('input');
   input.value = text;
-  input.spellcheck = false;
-  input.placeholder = 'tulis rumus...';
   input.addEventListener('input', () => { stopAnimation(); setFromText(item, input.value); });
   input.addEventListener('focus', () => select(item));
 
-  const del = document.createElement('button');
-  del.className = 'del';
-  del.textContent = '×';
-  del.title = 'Hapus';
-  del.onclick = () => removeItem(item);
+  frag.querySelector('.del').onclick = () => removeItem(item);
 
-  const errEl = document.createElement('div');
-  errEl.className = 'err-msg';
-
-  const gutter = document.createElement('div');
-  gutter.className = 'gutter';
-  gutter.append(dot);
-  row.append(gutter, input, del);
-  list.append(row, errEl);
-  item.row = row; item.input = input; item.errEl = errEl;
+  list.append(frag);
+  item.row = row; item.input = input; item.errEl = errEl; item.dot = dot;
 }
 
 function showError(item, msg) {
@@ -369,7 +357,7 @@ function updateCtx() {
   const w = view.clientWidth, h = view.clientHeight;
   const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
   ctx.style.display = 'flex';
-  ctx.style.left = Math.min(Math.max(x, 110), w - 110) + 'px';
+  ctx.style.left = Math.min(Math.max(x, 160), w - 160) + 'px';
   ctx.style.top = Math.min(Math.max(y - 64, 56), h - 50) + 'px';
 }
 

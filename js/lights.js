@@ -7,13 +7,6 @@ import { S } from './objects.js';
 
 export const lights = [];
 
-// [kunci, label, min, max, langkah]
-const SLIDERS = [
-  ['size', 'Ukuran', 0.1, 5, 0.1],
-  ['brightness', 'Kecerahan', 0, 300, 1],
-  ['reach', 'Jangkauan', 1, 500, 1],
-];
-
 export function createLight(scene) {
   const k = S, n = lights.length;
   const light = {
@@ -53,33 +46,33 @@ export function removeLight(scene, l) {
   lights.splice(lights.indexOf(l), 1);
 }
 
-// ---------- Menu klik kanan ----------
+// ---------- Menu klik kanan (markup ada di index.html: #light-menu) ----------
 const menu = document.getElementById('light-menu');
+const inputs = menu.querySelectorAll('[data-key]');
+let current = null;   // bola cahaya yang sedang diatur
+let onRemoveFn = null;
+
+// setiap input mengubah satu properti bola: size / brightness / reach / color
+inputs.forEach((input) => {
+  input.addEventListener('input', () => {
+    if (!current) return;
+    const key = input.dataset.key;
+    current[key] = input.type === 'color' ? input.value : Number(input.value);
+    if (input.type !== 'color') input.nextElementSibling.value = input.value;
+    updateLight(current);
+  });
+});
+document.getElementById('light-del').onclick = () => onRemoveFn?.();
 
 export function closeLightMenu() { menu.style.display = 'none'; }
 
 export function openLightMenu(l, x, y, onRemove) {
-  menu.innerHTML = '<b>Bola cahaya</b>';
-  const row = (text, input) => {
-    const el = document.createElement('label');
-    const out = document.createElement('output');
-    el.append(text, input, out);
-    menu.append(el);
-    return out;
-  };
-  for (const [key, text, min, max, step] of SLIDERS) {
-    const input = Object.assign(document.createElement('input'), { type: 'range', min, max, step });
-    input.value = l[key];
-    const out = row(text, input);
-    out.value = input.value;
-    input.oninput = () => { l[key] = Number(input.value); out.value = input.value; updateLight(l); };
-  }
-  const color = Object.assign(document.createElement('input'), { type: 'color', value: l.color });
-  color.oninput = () => { l.color = color.value; updateLight(l); };
-  row('Warna', color);
-  const del = Object.assign(document.createElement('button'), { textContent: 'Hapus bola' });
-  del.onclick = onRemove;
-  menu.append(del);
+  current = l;
+  onRemoveFn = onRemove;
+  inputs.forEach((input) => {
+    input.value = l[input.dataset.key];
+    if (input.type !== 'color') input.nextElementSibling.value = input.value;
+  });
 
   menu.style.display = 'block';
   const parent = menu.parentElement;

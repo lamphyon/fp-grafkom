@@ -1,55 +1,55 @@
 // texture.js
 // Klik kanan bulatan warna di panel kiri -> upload / hapus tekstur untuk rumus itu.
+// Markup menu ada di index.html (#texture-menu, #tex-file).
 
 import * as THREE from 'three';
 
-let menu = null;
-export function closeTextureMenu() { menu?.remove(); menu = null; }
-window.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(e.target)) closeTextureMenu(); });
+const menu = document.getElementById('texture-menu');
+const fileInput = document.getElementById('tex-file');
+const removeBtn = document.getElementById('tex-remove');
+let target = null; // { item, onChange, onError } : rumus yang sedang diatur
+
+export function closeTextureMenu() { menu.style.display = 'none'; }
+window.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) closeTextureMenu(); });
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTextureMenu(); });
 
 export function openTextureMenu(item, x, y, onChange, onError) {
-  closeTextureMenu();
-  menu = document.createElement('div');
-  menu.id = 'texture-menu';
+  target = { item, onChange, onError };
+  removeBtn.style.display = item.texture ? 'block' : 'none';
   menu.style.left = x + 'px';
   menu.style.top = y + 'px';
-
-  const button = (text, action) => {
-    const b = document.createElement('button');
-    b.textContent = text;
-    b.onclick = action;
-    menu.append(b);
-  };
-  button('Upload tekstur…', () => {
-    closeTextureMenu();
-    const file = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-    file.onchange = () => {
-      if (!file.files[0]) return;
-      const url = URL.createObjectURL(file.files[0]);
-      new THREE.TextureLoader().load(url, (texture) => {
-        URL.revokeObjectURL(url);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-        item.texture?.dispose();
-        item.texture = texture;
-        item.dot.style.backgroundImage = `url(${thumbnail(texture.image)})`;
-        onChange();
-      }, undefined, () => { URL.revokeObjectURL(url); onError('Gambar tidak bisa dibaca'); });
-    };
-    file.click();
-  });
-  if (item.texture) {
-    button('Hapus tekstur', () => {
-      closeTextureMenu();
-      item.texture.dispose();
-      item.texture = null;
-      item.dot.style.backgroundImage = '';
-      onChange();
-    });
-  }
-  document.body.append(menu);
+  menu.style.display = 'flex';
 }
+
+document.getElementById('tex-upload').onclick = () => {
+  closeTextureMenu();
+  fileInput.value = '';
+  fileInput.click();
+};
+
+fileInput.onchange = () => {
+  const { item, onChange, onError } = target;
+  if (!fileInput.files[0]) return;
+  const url = URL.createObjectURL(fileInput.files[0]);
+  new THREE.TextureLoader().load(url, (texture) => {
+    URL.revokeObjectURL(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    item.texture?.dispose();
+    item.texture = texture;
+    item.dot.style.backgroundImage = `url(${thumbnail(texture.image)})`;
+    onChange();
+  }, undefined, () => { URL.revokeObjectURL(url); onError('Gambar tidak bisa dibaca'); });
+};
+
+removeBtn.onclick = () => {
+  const { item, onChange } = target;
+  closeTextureMenu();
+  item.texture.dispose();
+  item.texture = null;
+  item.dot.style.backgroundImage = '';
+  onChange();
+};
 
 // gambar kecil untuk bulatan di panel kiri
 function thumbnail(image) {

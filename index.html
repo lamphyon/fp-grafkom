@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grafik 3D</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- math.js: parsing & menghitung rumus -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+
+  <!-- Three.js lewat import map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header id="top">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span class="title">Grafik 3D</span>
+  </header>
+  <div id="app">
+  <aside id="panel">
+    <div id="list"></div>
+    <button id="add">+ Tambah ekspresi</button>
+
+    <details id="help">
+      <summary>Contoh penulisan</summary>
+      <table>
+        <tr><td>Titik</td><td><code>A = (1, 2, 3)</code></td></tr>
+        <tr><td>Vektor</td><td><code>vector((2, 1, 3))</code><br><code>vector((1,1,0), (2,1,3))</code></td></tr>
+        <tr><td>Ruas garis</td><td><code>segment((0,0,0), (3,2,1))</code></td></tr>
+        <tr><td>Bidang</td><td><code>2x + y - z = 4</code></td></tr>
+        <tr><td>Permukaan</td><td><code>z = x^2 + y^2</code><br><code>z = sin(x) * cos(y)</code></td></tr>
+        <tr><td>Bola</td><td><code>x^2 + y^2 + z^2 = 4</code><br><code>sphere((0,0,0), r=2)</code></td></tr>
+        <tr><td>Balok</td><td><code>box((0,0,1), size=(2,3,1))</code></td></tr>
+        <tr><td>Kubus</td><td><code>cube((0,0,0), size=2)</code></td></tr>
+        <tr><td>Tabung</td><td><code>cylinder((0,0,0), r=1, h=3)</code></td></tr>
+        <tr><td>Kerucut</td><td><code>cone((0,0,0), r=1, h=2)</code></td></tr>
+        <tr><td>Limas</td><td><code>pyramid((0,0,0), base=2, h=3)</code></td></tr>
+        <tr><td>Prisma</td><td><code>prism((0,0,0), sides=6, r=1, h=2)</code></td></tr>
+        <tr><td>Rotasi</td><td>tambahkan <code>rotate=(0, 0, 45)</code> (derajat)</td></tr>
+      </table>
+    </details>
+  </aside>
+
+  <main id="view">
+    <div id="toolbar">
+      <button data-mode="translate" title="Geser (W)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Geser</span></button>
+      <button data-mode="rotate" title="Putar (E)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg><span>Putar</span></button>
+      <button data-mode="scale" title="Skala (R)"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M10 20H4v-6"/></svg><span>Skala</span></button>
+    </div>
+    <div id="ctx">
+      <button data-mode="translate" title="Geser (W)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Geser</span></button>
+      <button data-mode="rotate" title="Putar (E)"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg><span>Putar</span></button>
+      <button data-mode="scale" title="Skala (R)"><svg viewBox="0 0 24 24"><path d="M4 20L20 4M14 4h6v6M10 20H4v-6"/></svg><span>Skala</span></button>
+    </div>
+    <div id="zoom">
+      <button id="zin" title="Perbesar">+</button>
+      <button id="zout" title="Perkecil">−</button>
+      <button id="home" title="Kembali ke tampilan awal"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    </div>
+    <div id="scene-ctl">
+      <label for="range">Ukuran grafik ±<output id="range-out">10</output></label>
+      <input id="range" type="range" min="2" max="100" value="10">
+      <label>Cahaya ruangan <output id="room-out">100%</output></label>
+      <input id="room" type="range" min="0" max="100" value="100">
+      <button id="add-light">+ Bola cahaya</button>
+    </div>
+    <div id="light-menu"></div>
+    <div id="hint">Klik objek → pilih Geser / Putar / Skala → tarik gizmo · Klik kiri: putar kamera · Klik kanan: geser kamera · Esc: batal pilih · Klik kanan bola cahaya: atur / hapus</div>
+  </main>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Grafik 3D (mirip Desmos 3D sederhana)
 
 Tulis rumus di panel kiri → grafik muncul di kanan.
@@ -78,3 +79,6 @@ Semua bangun ruang memakai **titik pusat** sebagai acuan.
 - Persamaan implisit lain (mis. tabung `x^2 + y^2 = 4`) belum didukung, gunakan `cylinder(...)`.
 - Belum ada slider/konstanta (`a = 2`) dan referensi antar-objek (`B - A`).
 - Belum ada undo/redo.
+=======
+# fp-grafkom
+>>>>>>> origin/main

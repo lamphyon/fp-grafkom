@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { applyGizmo } from './objects.js';
-
+ 
 // ---------- Jenis animasi ----------
 // TODO (opsional): tambah jenis lain, mis. 'pulse' (skala naik-turun).
 const KINDS = {

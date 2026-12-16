@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Grafik 3D (mirip Desmos 3D sederhana)
 
 Tulis rumus di panel kiri → grafik muncul di kanan.
@@ -83,6 +82,7 @@ Pilih objek, lalu klik **▶ Animasi** di menu kecil di dekat objek.
 |---|---|---|
 | Putar di tempat | objek berputar terhadap titik pusatnya sendiri | `M = T(c) · R(θ) · T(−c)` |
 | Orbit titik asal | objek mengelilingi (0,0,0) sambil ikut berputar | `M = R(θ)` |
+| Geser | objek digeser ke arah tertentu | `M = T(Δ)` |
 
 - Pilih sumbu (x/y/z) dan kecepatan (°/detik). Selama animasi, rumus di kiri ikut berubah.
 - **Stop (kembali ke awal)** mengembalikan objek; **Stop (simpan posisi)** menyimpan posisi terakhir.
@@ -96,6 +96,3 @@ Pilih objek, lalu klik **▶ Animasi** di menu kecil di dekat objek.
 - Persamaan implisit lain (mis. tabung `x^2 + y^2 = 4`) belum didukung, gunakan `cylinder(...)`.
 - Belum ada slider/konstanta (`a = 2`) dan referensi antar-objek (`B - A`).
 - Belum ada undo/redo.
-=======
-# fp-grafkom
->>>>>>> origin/main

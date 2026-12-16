@@ -1,4 +1,3 @@
-// objects.js
 // 1) buildObject : model -> mesh Three.js
 // 2) getPivot    : titik pusat (tempat gizmo muncul)
 // 3) applyGizmo  : hasil drag gizmo -> parameter model yang baru
@@ -37,19 +36,19 @@ export const MODES = {
   vector: ALL,
   segment: ALL,
   plane: ['translate', 'rotate'],
-  surface: ALL, // rotasi hanya terhadap sumbu z
+  surface: ALL, 
   sphere: ['translate', 'scale'],
   box: ALL, cube: ALL, cylinder: ALL, cone: ALL, pyramid: ALL, prism: ALL,
 };
 
-function mat(color, opacity = 1) {
+function mat(color, opacity = 1) { 
   return new THREE.MeshPhongMaterial({
     color, side: THREE.DoubleSide, shininess: 40,
     transparent: opacity < 1, opacity,
   });
 }
 
-// ---------- MODEL -> MESH ----------
+// MODEL -> MESH 
 export function buildObject(item) {
   const g = new THREE.Group();
   const p = item.params;

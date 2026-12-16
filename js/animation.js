@@ -54,6 +54,7 @@ function play() {
     kind,
     axis: $('anim-axis').value,
     speed: Number($('anim-speed').value) || 0,
+    bound: Number($('anim-bound').value) || 1,
     canRotate,
     start: { params: structuredClone(item.params), pos, quat }, // sama seperti dragStart di main.js
     time: 0,
@@ -104,7 +105,7 @@ export function tickAnimation(dt) {
     M = new THREE.Matrix4().makeTranslation(c.x, c.y, c.z)
       .multiply(R)
       .multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
-  } else {
+  } else if (anim.kind === 'orbit') {
     // ORBIT TITIK ASAL: posisi ikut diputar terhadap (0,0,0)
     virtual.position.copy(start.pos).applyQuaternion(q);
     // langkah a: geser ke posisi baru
@@ -115,6 +116,17 @@ export function tickAnimation(dt) {
     }
     item.params = p;
     M = R; // orbit terhadap titik asal = rotasi murni
+  } else if (anim.kind === 'translate') {
+    // GESER: posisi ikut digeser, orientasi tetap
+    let distance = anim.speed * anim.time;
+    if (anim.bound > 0) {
+      const period = anim.bound * 2; // maju-mundur = satu periode
+      distance = ((distance % period) + period) % period; // pastikan positif
+      if (distance > anim.bound) distance = period - distance; // mundur
+    }
+    virtual.position.copy(start.pos).addScaledVector(AXES[anim.axis], distance);
+    item.params = applyGizmo(item, start, virtual, 'translate');
+    M = new THREE.Matrix4().makeTranslation(virtual.position.x, virtual.position.y, virtual.position.z);
   }
 
   const deg = ((anim.speed * anim.time) % 360 + 360) % 360;

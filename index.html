@@ -69,13 +69,17 @@
         <select id="anim-kind">
           <option value="spin">Putar di tempat (pivot = pusat objek)</option>
           <option value="orbit">Orbit titik asal (pivot = (0,0,0))</option>
+          <option value="translate">Geser</option>
         </select>
       </label>
       <label>Sumbu
         <select id="anim-axis"><option>x</option><option>y</option><option selected>z</option></select>
       </label>
       <label>Kecepatan (°/detik)
-        <input id="anim-speed" type="number" value="45">
+        <input id="anim-speed" type="number" value="25">
+      </label>
+      <label> Batas
+        <input id="anim-bound" type="number" value="10">
       </label>
       <div id="anim-info">Pilih objek, lalu tekan Mainkan.</div>
       <pre id="anim-matrix"></pre>

@@ -101,7 +101,7 @@ export function buildObject(item) {
   return g;
 }
 
-// Bangun ruang. Geometri Three.js tegak di sumbu Y, kita putar supaya tegak di sumbu Z.
+// Bangun ruang. Geometri Three.js tegak di sumbu Y,  putar supaya tegak di sumbu Z.
 function buildSolid(type, p, color) {
   let geo;
   switch (type) {
@@ -219,73 +219,72 @@ export function getPivot(item) {
   return { pos, quat };
 }
 
-// ---------- GIZMO -> PARAMETER BARU ----------
-// start = { params, pos, quat } : keadaan saat drag dimulai
-// Selalu dihitung dari keadaan awal (bukan hasil frame sebelumnya) supaya error tidak menumpuk.
+// GIZMO -> PARAMETER BARU
+// start = { params, pos, quat } : state pas drag dimulai
 export function applyGizmo(item, start, handle, mode) {
   const p = structuredClone(start.params);
-  const d = handle.position.clone().sub(start.pos);           // pergeseran
+  const d = handle.position.clone().sub(start.pos);  // translasi tambahan
   const q = handle.quaternion.clone().multiply(start.quat.clone().invert()); // rotasi tambahan
-  const s = handle.scale;                                       // skala (lokal)
+  const s = handle.scale;   // skala (lokal)
   const min = (v) => Math.max(0.1, Number(fmt(v)));
   const uni = () => [s.x, s.y, s.z].reduce((a, b) => (Math.abs(b - 1) > Math.abs(a - 1) ? b : a));
   const uniXY = () => (Math.abs(s.x - 1) > Math.abs(s.y - 1) ? s.x : s.y);
 
   switch (item.type) {
     case 'point':
-      p.p = arr(V(p.p).add(d));
+      p.p = arr(V(p.p).add(d)); // P' = P + d
       break;
 
     case 'vector':
-      if (mode === 'translate') p.tail = arr(V(p.tail).add(d));
-      if (mode === 'rotate') p.v = arr(V(p.v).applyQuaternion(q));
-      if (mode === 'scale') p.v = arr(V(p.v).multiply(s));
+      if (mode === 'translate') p.tail = arr(V(p.tail).add(d));  // pangkal' = pangkal + d 
+      if (mode === 'rotate') p.v = arr(V(p.v).applyQuaternion(q));  // v' = R·v 
+      if (mode === 'scale') p.v = arr(V(p.v).multiply(s));  // v' = (vx·sx, vy·sy, vz·sz)
       break;
 
     case 'segment': {
-      const mid = start.pos;
+      const mid = start.pos; // pivot = titik tengah ruas
       const move = (pt) => {
-        const rel = V(pt).sub(mid);
-        if (mode === 'rotate') rel.applyQuaternion(q);
-        if (mode === 'scale') rel.multiply(s);
-        return arr(rel.add(mid).add(d));
+        const rel = V(pt).sub(mid); // geser ke titik asal: P - mid
+        if (mode === 'rotate') rel.applyQuaternion(q); // putar: R·(P - mid)
+        if (mode === 'scale') rel.multiply(s);   // skala: S·(P - mid)
+        return arr(rel.add(mid).add(d));  // geser balik (+ mid) lalu translasi (+ d)
       };
-      p.a = move(p.a); p.b = move(p.b);
+      p.a = move(p.a); p.b = move(p.b); // kedua ujung ditransformasi dengan cara sama
       break;
     }
 
-    case 'plane': {
+    case 'plane': { // persamaan bidang: n · X = d
       const n = V(p.n);
-      if (mode === 'rotate') n.applyQuaternion(q);
+      if (mode === 'rotate') n.applyQuaternion(q);              // n' = R·n (normal ikut diputar)
       p.n = arr(n);
-      p.d = Number(fmt(n.dot(start.pos.clone().add(d))));
+      p.d = Number(fmt(n.dot(start.pos.clone().add(d))));       // d' = n' · (P0 + d), P0 = titik pada bidang
       break;
     }
 
-    case 'surface': {
+    case 'surface': { // z = f(x, y)
       const t = { dx: 0, dy: 0, dz: 0, sx: 1, sy: 1, sz: 1, angle: 0 };
       if (mode === 'translate') {
-        t.dx = Number(fmt(d.x)); t.dy = Number(fmt(d.y)); t.dz = Number(fmt(d.z));
-        p.anchor = [start.params.anchor[0] + t.dx, start.params.anchor[1] + t.dy];
+        t.dx = Number(fmt(d.x)); t.dy = Number(fmt(d.y)); t.dz = Number(fmt(d.z)); // z = f(x-dx, y-dy) + dz
+        p.anchor = [start.params.anchor[0] + t.dx, start.params.anchor[1] + t.dy]; // titik acuan ikut bergeser
       }
       if (mode === 'rotate') t.angle = new THREE.Euler().setFromQuaternion(q).z;
-      if (mode === 'scale') { t.sx = min(s.x); t.sy = min(s.y); t.sz = min(s.z); }
-      p.expr = transformSurface(start.params.expr, start.params.anchor, Number(fmt(start.pos.z)), t);
+      if (mode === 'scale') { t.sx = min(s.x); t.sy = min(s.y); t.sz = min(s.z); } // z = sz·f(x/sx, y/sy)
+      p.expr = transformSurface(start.params.expr, start.params.anchor, Number(fmt(start.pos.z)), t); // substitusi ke rumus
       break;
     }
 
     default: // bangun ruang (termasuk sphere)
-      if (mode === 'translate') p.center = arr(V(p.center).add(d));
+      if (mode === 'translate') p.center = arr(V(p.center).add(d)); // pusat' = pusat + d
       if (mode === 'rotate') {
-        const e = new THREE.Euler().setFromQuaternion(handle.quaternion);
-        p.rotate = [e.x, e.y, e.z].map((r) => Number(fmt(r / DEG, 1)));
+        const e = new THREE.Euler().setFromQuaternion(handle.quaternion); // quaternion -> sudut (x, y, z) radian
+        p.rotate = [e.x, e.y, e.z].map((r) => Number(fmt(r / DEG, 1)));  // radian -> derajat
       }
       if (mode === 'scale') {
-        if (item.type === 'sphere') p.r = min(p.r * uni());
-        if (item.type === 'cube') p.size = min(p.size * uni());
-        if (item.type === 'box') p.size = [p.size[0] * s.x, p.size[1] * s.y, p.size[2] * s.z].map(min);
-        if (['cylinder', 'cone', 'prism'].includes(item.type)) { p.r = min(p.r * uniXY()); p.h = min(p.h * s.z); }
-        if (item.type === 'pyramid') { p.base = min(p.base * uniXY()); p.h = min(p.h * s.z); }
+        if (item.type === 'sphere') p.r = min(p.r * uni());  // r' = r·s (skala seragam)
+        if (item.type === 'cube') p.size = min(p.size * uni()); // sisi' = sisi·s (skala seragam)
+        if (item.type === 'box') p.size = [p.size[0] * s.x, p.size[1] * s.y, p.size[2] * s.z].map(min); // (p·sx, l·sy, t·sz)
+        if (['cylinder', 'cone', 'prism'].includes(item.type)) { p.r = min(p.r * uniXY()); p.h = min(p.h * s.z); } // r' = r·s_xy, h' = h·sz
+        if (item.type === 'pyramid') { p.base = min(p.base * uniXY()); p.h = min(p.h * s.z); }  // alas' = alas·s_xy, h' = h·sz
       }
   }
   return p;

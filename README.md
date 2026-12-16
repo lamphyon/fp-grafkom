@@ -23,7 +23,8 @@ Butuh internet (Three.js dan math.js di-load dari CDN).
 | `js/parser.js` | **teks ↔ model**: `parseLine()` (teks → model), `toText()` (model → teks), `transformSurface()` |
 | `js/objects.js` | **model → mesh** (`buildObject`), titik pusat gizmo (`getPivot`), **gizmo → model** (`applyGizmo`) |
 | `js/animation.js` | animasi putar di tempat / orbit + tampilan matriks |
-| `js/main.js` | scene, kamera, panel kiri, gizmo, klik untuk memilih |
+| `js/texture.js` | menu klik kanan tekstur + jendela "Atur tekstur" |
+| `js/main.js` | scene, kamera, panel kiri, gizmo, klik untuk memilih, ubah lebar sidebar |
 
 ## Ide utama
 
@@ -72,7 +73,13 @@ Semua bangun ruang memakai **titik pusat** sebagai acuan.
 - Ukuran hanya mengubah besar bola; yang memengaruhi pencahayaan adalah kecerahan, jangkauan, warna, dan posisi. Belum ada bayangan.
 - **Cahaya ruangan**: redupkan supaya efek bola lebih jelas.
 
-- **Tekstur**: klik kanan bulatan warna di panel kiri untuk upload atau menghapus tekstur. Tekstur tidak tersimpan setelah halaman dimuat ulang.
+- **Tekstur**: klik kanan bulatan warna di panel kiri untuk upload, mengatur, atau menghapus tekstur. Tekstur tidak tersimpan setelah halaman dimuat ulang.
+- **Atur tekstur…** (muncul setelah ada tekstur): jendela kecil yang bisa digeser, tidak menutup saat kamera diputar. Pilihan: ukuran (isi objek / rasio asli dipotong / rasio asli muat semua), pengulangan (ulang / cermin / tidak diulang), ulang X & Y (bisa dikunci), geser, putar, balik horizontal/vertikal, dan reset. Pengaturan tetap berlaku saat objek diubah.
+
+## Sidebar
+
+- Tarik garis pembatas antara panel kiri dan grafik untuk mengubah lebar panel (200 px sampai 70% layar). **Klik dua kali** garis itu untuk kembali ke 380 px.
+- Tombol ☰ di kiri atas menyembunyikan / menampilkan panel.
 
 ## Animasi
 

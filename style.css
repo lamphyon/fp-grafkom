@@ -127,3 +127,42 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   border-radius: 6px; background: #fff; cursor: pointer;
 }
 #anim-panel > button:hover { background: #f1f1f1; }
+
+/* jendela "Atur tekstur" */
+#texture-panel {
+  position: fixed; z-index: 21; width: 270px; padding: 0 12px 12px;
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.35);
+  font-size: 13px; color: #444;
+}
+#texture-panel .tp-head {
+  display: flex; align-items: center; gap: 8px; margin: 0 -12px; padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid #e3e3e3; cursor: move; user-select: none; touch-action: none;
+}
+#texture-panel .tp-head b { flex: 1; }
+#texture-panel .tp-head button { border: none; background: none; font-size: 20px; color: #888; cursor: pointer; padding: 0 6px; }
+#texture-panel .tp-head button:hover { color: #c74440; }
+.tp-thumb { width: 22px; height: 22px; border-radius: 4px; background-size: cover; background-position: center; border: 1px solid #ccc; }
+.tp-row { display: grid; grid-template-columns: 76px 1fr 38px; align-items: center; gap: 6px; margin-top: 9px; }
+.tp-row.wide { grid-template-columns: 76px 1fr; }
+.tp-row input[type=range], .tp-row select { width: 100%; min-width: 0; }
+.tp-row select { padding: 4px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 12px; }
+.tp-row output { text-align: right; font-variant-numeric: tabular-nums; }
+.tp-checks { display: flex; gap: 14px; margin-top: 9px; }
+.tp-check { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.tp-reset { width: 100%; margin-top: 12px; padding: 7px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+.tp-reset:hover { background: #f1f1f1; }
+/* tombol sembunyikan panel + handle ubah lebar */
+#top button {
+  display: flex; align-items: center; justify-content: center; padding: 6px;
+  border: none; border-radius: 6px; background: none; color: #555; cursor: pointer;
+}
+#top button:hover { background: #eee; }
+
+#resizer {
+  width: 7px; margin: 0 -3px; flex-shrink: 0; position: relative; z-index: 6;
+  cursor: col-resize; touch-action: none;
+}
+#resizer:hover, #resizer.dragging { background: rgba(45, 112, 179, .45); }
+
+#app.collapsed #panel, #app.collapsed #resizer { display: none; }
+

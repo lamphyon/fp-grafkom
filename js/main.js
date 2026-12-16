@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { parseLine, toText } from './parser.js';
-import { openTextureMenu, applyTexture } from './texture.js';
+import { openTextureMenu, applyTexture, closeTexturePanel } from './texture.js';
 import { buildObject, getPivot, applyGizmo, MODES, BOUNDS, S, setBounds, inBounds } from './objects.js';
 import { initAnimation, tickAnimation, stopAnimation } from './animation.js';
 import { lights, createLight, removeLight, openLightMenu, closeLightMenu } from './lights.js';
@@ -202,6 +202,7 @@ function removeItem(item) {
   if (selected === item) select(null);
   item.type = null;
   rebuild(item);
+  closeTexturePanel(item);
   item.texture?.dispose();
   item.row.remove();
   item.errEl.remove();
@@ -501,3 +502,32 @@ initAnimation({
     if (item === selected && !dragging) placeHandle(item);
   },
 });
+
+// ==================== SIDEBAR ====================
+{
+  const app = document.getElementById('app');
+  const panel = document.getElementById('panel');
+  const resizer = document.getElementById('resizer');
+  const MIN = 200;
+  const DEFAULT = 380;
+
+  const setWidth = (w) => {
+    const max = Math.max(MIN, innerWidth * 0.7);
+    panel.style.width = Math.min(max, Math.max(MIN, w)) + 'px';
+  };
+
+  resizer.onpointerdown = (e) => {
+    resizer.setPointerCapture(e.pointerId);
+    resizer.classList.add('dragging');
+    document.body.style.userSelect = 'none';
+    resizer.onpointermove = (m) => setWidth(m.clientX - panel.getBoundingClientRect().left);
+    resizer.onpointerup = () => {
+      resizer.onpointermove = resizer.onpointerup = null;
+      resizer.classList.remove('dragging');
+      document.body.style.userSelect = '';
+    };
+  };
+  resizer.ondblclick = () => setWidth(DEFAULT);
+
+  document.getElementById('toggle-panel').onclick = () => app.classList.toggle('collapsed');
+}
